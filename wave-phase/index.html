@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="相位传播演示" />
+  <title>机械波：相位的传播（课堂演示）</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --green: #059669;
+      --amber: #d97706;
+      --accent: #7c3aed;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --border: #334155;
+      --border-soft: #1e293b;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --accent: #a78bfa;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-badge {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+
+    button, select {
+      font: inherit;
+      font-size: 14px;
+      line-height: 1.2;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+      font-weight: 600;
+    }
+
+    button.active-outline {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--surface-soft);
+      font-weight: 600;
+    }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .seg button {
+      border: none;
+      border-radius: 0;
+      min-height: 36px;
+      padding: 0 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .seg button.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-weight: 600;
+    }
+
+    .field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      width: 100%;
+      background: var(--bg);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .statusbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 16px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--border-soft);
+      font-size: 14px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .diamond {
+      width: 10px;
+      height: 10px;
+      transform: rotate(45deg);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .formula-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    @media (max-width: 680px) {
+      .toolbar {
+        padding: 8px 10px;
+        gap: 6px 8px;
+      }
+      .title-badge {
+        display: none;
+      }
+      button, select {
+        font-size: 13px;
+        min-height: 34px;
+        padding: 0 9px;
+      }
+      .seg button {
+        min-height: 32px;
+        padding: 0 8px;
+      }
+      .statusbar {
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+      .hide-sm {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <div class="group">
+        <span class="title-badge">机械波 · 相位传播</span>
+        <button id="btnPlay" type="button" class="primary">暂停</button>
+        <button id="btnStartWave" type="button">从头起振</button>
+        <button id="btnStep" type="button">+Δt 微平移</button>
+        <button id="btnSpeed" type="button">1.0×</button>
+      </div>
+
+      <div class="group">
+        <div class="seg" role="group" aria-label="传播方向">
+          <button id="btnDirRight" type="button" class="active">→ 右传 (ωt−kx)</button>
+          <button id="btnDirLeft" type="button">← 左传 (ωt+kx)</button>
+        </div>
+
+        <label class="field">
+          <span class="hide-sm">追踪相位</span>
+          <select id="selPhase">
+            <option value="90" selected>波峰 (90°)</option>
+            <option value="0">平衡向上 (0°)</option>
+            <option value="180">平衡向下 (180°)</option>
+            <option value="270">波谷 (270°)</option>
+            <option value="45">上坡中段 (45°)</option>
+          </select>
+        </label>
+
+        <button id="btnTheme" type="button" title="切换白板亮色或暗室深色">暗色模式</button>
+      </div>
+    </header>
+
+    <main id="stage" class="stage">
+      <canvas id="waveCanvas"></canvas>
+    </main>
+
+    <footer class="statusbar">
+      <div class="stat-item">
+        <span class="dot" id="dotP"></span>
+        <strong id="infoP">质点 P (x=0.75λ)</strong>
+        <span id="infoLag" class="muted">比波源晚 0.75T（相位落后 270°）</span>
+      </div>
+
+      <div class="stat-item">
+        <span class="diamond" id="dotPhi"></span>
+        <span id="infoPhi">等相位 φ*=90° 以相速 v 向右平移</span>
+        <span id="formulaPill" class="formula-pill">y(x,t) = A sin(ωt − kx)</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('waveCanvas');
+      const stage = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+
+      const btnPlay = document.getElementById('btnPlay');
+      const btnStartWave = document.getElementById('btnStartWave');
+      const btnStep = document.getElementById('btnStep');
+      const btnSpeed = document.getElementById('btnSpeed');
+      const btnDirRight = document.getElementById('btnDirRight');
+      const btnDirLeft = document.getElementById('btnDirLeft');
+      const selPhase = document.getElementById('selPhase');
+      const btnTheme = document.getElementById('btnTheme');
+
+      const dotP = document.getElementById('dotP');
+      const dotPhi = document.getElementById('dotPhi');
+      const infoP = document.getElementById('infoP');
+      const infoLag = document.getElementById('infoLag');
+      const infoPhi = document.getElementById('infoPhi');
+      const formulaPill = document.getElementById('formulaPill');
+
+      // 物理常数：x ∈ [0, 2λ]，9个主相钟间距 λ/4（滞后 90°）
+      const TOTAL_LAMBDA = 2.0;
+      const CLOCK_COUNT = 9;
+      const PERIOD = 3.4; // 秒
+      const OMEGA = (2 * Math.PI) / PERIOD;
+      const K = 2 * Math.PI;
+
+      // 状态
+      let playing = true;
+      let speedScale = 1.0;
+      let dir = 1; // +1 右传, -1 左传
+      let startupMode = false;
+      let t = 0.0;
+      let prevT = null;
+      let selectedIdx = 3; // 默认 x = 0.75λ
+      let targetPhaseDeg = 90;
+      let isDraggingP = false;
+      let lastFrameMs = performance.now();
+
+      // 动态尺寸
+      let viewW = 900;
+      let viewH = 520;
+      let padL = 48;
+      let padR = 36;
+      let plotW = 816;
+
+      function getColors() {
+        const st = getComputedStyle(document.documentElement);
+        const read = (v) => st.getPropertyValue(v).trim();
+        return {
+          fg: read('--fg'),
+          muted: read('--muted'),
+          border: read('--border'),
+          borderSoft: read('--border-soft'),
+          surface: read('--surface'),
+          primary: read('--primary'),
+          green: read('--green'),
+          amber: read('--amber'),
+          accent: read('--accent')
+        };
+      }
+
+      function xToPx(xLam) {
+        return padL + (xLam / TOTAL_LAMBDA) * plotW;
+      }
+
+      function pxToXLam(px) {
+        return Math.max(0, Math.min(TOTAL_LAMBDA, ((px - padL) / plotW) * TOTAL_LAMBDA));
+      }
+
+      function distFromSource(xLam) {
+        return dir === 1 ? xLam : (TOTAL_LAMBDA - xLam);
+      }
+
+      function isActiveAt(xLam, time) {
+        if (!startupMode) return true;
+        return time >= distFromSource(xLam) * PERIOD - 1e-6;
+      }
+
+      function phaseAt(xLam, time) {
+        return OMEGA * time - K * distFromSource(xLam);
+      }
+
+      function dispAt(xLam, time) {
+        if (!isActiveAt(xLam, time)) return 0;
+        return Math.sin(phaseAt(xLam, time));
+      }
+
+      function velSignAt(xLam, time) {
+        if (!isActiveAt(xLam, time)) return 0;
+        return Math.cos(phaseAt(xLam, time));
+      }
+
+      function normDeg(rad) {
+        let d = (rad * 180 / Math.PI) % 360;
+        if (d < 0) d += 360;
+        return d;
+      }
+
+      function angleDiffDeg(a, b) {
+        return Math.abs(((a - b + 540) % 360) - 180);
+      }
+
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        viewW = Math.max(300, Math.floor(rect.width));
+        viewH = Math.max(260, Math.floor(rect.height));
+        padL = viewW < 520 ? 24 : 52;
+        padR = viewW < 520 ? 20 : 40;
+        plotW = viewW - padL - padR;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw();
+      }
+
+      function drawArrow(x1, y1, x2, y2, color, lineWidth, head) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        if (Math.hypot(dx, dy) < 4) return;
+        const ang = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
+        ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function draw() {
+        const c = getColors();
+        dotP.style.backgroundColor = c.green;
+        dotPhi.style.backgroundColor = c.amber;
+
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        const compact = viewW < 540;
+        const fontSize = compact ? 12 : (viewW > 900 ? 15 : 13);
+        const fontBase = `${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+        const fontBold = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+        const fontMono = `${Math.max(12, fontSize - 1)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+
+        // 自适应分区几何
+        const splitY = Math.round(viewH * 0.56);
+        const waveTop = 34;
+        const waveBot = splitY - 24;
+        const waveCenterY = Math.round((waveTop + waveBot) / 2);
+        const waveAmp = Math.max(36, Math.min(115, Math.round((waveBot - waveTop) * 0.37)));
+
+        const clockZoneTop = splitY + 28;
+        const clockZoneBot = viewH - 28;
+        const clockRowY = Math.round((clockZoneTop + clockZoneBot) / 2);
+        const maxRByWidth = Math.floor(plotW / 21.5);
+        const maxRByHeight = Math.floor((clockZoneBot - clockZoneTop) * 0.42);
+        const clockR = Math.max(14, Math.min(44, maxRByWidth, maxRByHeight));
+
+        // 1. 分区标题与辅助轴
+        ctx.save();
+        ctx.font = fontBase;
+        ctx.fillStyle = c.muted;
+        ctx.textAlign = 'left';
+        ctx.fillText(
+          compact ? '① 波形与质点（仅原地上下振动）' : '① 波形与质点（每个质点只在竖直滑槽原地上下振动，可拖动绿点 P 观察）',
+          padL,
+          22
+        );
+
+        ctx.strokeStyle = c.borderSoft;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padL, splitY);
+        ctx.lineTo(viewW - padR, splitY);
+        ctx.stroke();
+
+        ctx.fillText(
+          compact
+            ? '② 旋转相钟（逆时针同速转，依次落后90°）'
+            : '② 每个质点自带的“旋转相钟”（同步逆时针匀速转，沿波速方向依次落后 90°；点按任意相钟可切换 P）',
+          padL,
+          splitY + 22
+        );
+
+        // 平衡位置水平轴
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padL, waveCenterY);
+        ctx.lineTo(viewW - padR, waveCenterY);
+        ctx.stroke();
+
+        // 波长刻度
+        ctx.fillStyle = c.muted;
+        ctx.textAlign = 'center';
+        const ticks = [0, 0.5, 1.0, 1.5, 2.0];
+        for (const tk of ticks) {
+          const px = xToPx(tk);
+          ctx.beginPath();
+          ctx.moveTo(px, waveCenterY - 5);
+          ctx.lineTo(px, waveCenterY + 5);
+          ctx.stroke();
+          const label = tk === 0 ? '0' : (tk === 1 ? 'λ' : (tk === 2 ? '2λ' : tk + 'λ'));
+          ctx.fillText(label, px, Math.min(splitY - 7, waveCenterY + waveAmp + 22));
+        }
+        ctx.restore();
+
+        // 2. 起振模式波前线
+        if (startupMode) {
+          const frontDist = t / PERIOD;
+          if (frontDist < TOTAL_LAMBDA) {
+            const frontX = dir === 1 ? frontDist : (TOTAL_LAMBDA - frontDist);
+            const fpx = xToPx(frontX);
+            ctx.save();
+            ctx.strokeStyle = c.accent;
+            ctx.setLineDash([6, 5]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(fpx, 32);
+            ctx.lineTo(fpx, viewH - 12);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = c.accent;
+            ctx.font = fontBold;
+            ctx.textAlign = fpx > viewW - 110 ? 'right' : 'left';
+            ctx.fillText('波前 x = vt', fpx + (fpx > viewW - 110 ? -8 : 8), 48);
+            ctx.restore();
+          }
+        }
+
+        // 3. 17 个质点的竖直滑槽
+        ctx.save();
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 16; i++) {
+          const xLam = i * 0.125;
+          const px = xToPx(xLam);
+          ctx.globalAlpha = (i % 2 === 0) ? 0.65 : 0.25;
+          ctx.beginPath();
+          ctx.moveTo(px, waveCenterY - waveAmp - 6);
+          ctx.lineTo(px, waveCenterY + waveAmp + 6);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 4. 微平移法：上一刻虚线波形
+        if (prevT !== null) {
+          ctx.save();
+          ctx.strokeStyle = c.muted;
+          ctx.globalAlpha = 0.55;
+          ctx.setLineDash([7, 5]);
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          const steps = 220;
+          for (let s = 0; s <= steps; s++) {
+            const xLam = (s / steps) * TOTAL_LAMBDA;
+            const px = xToPx(xLam);
+            const py = waveCenterY - dispAt(xLam, prevT) * waveAmp;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5. 当前实线波形
+        ctx.save();
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = compact ? 2.6 : 3.2;
+        ctx.beginPath();
+        const steps = 240;
+        for (let s = 0; s <= steps; s++) {
+          const xLam = (s / steps) * TOTAL_LAMBDA;
+          const px = xToPx(xLam);
+          const py = waveCenterY - dispAt(xLam, t) * waveAmp;
+          if (s === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // 6. 计算等相位点 φ*
+        const phiStarRad = (targetPhaseDeg * Math.PI) / 180;
+        const baseD = (OMEGA * t - phiStarRad) / (2 * Math.PI);
+        const phasePoints = [];
+        for (let n = Math.floor(baseD) - 3; n <= Math.ceil(baseD) + 3; n++) {
+          const d = baseD - n;
+          if (d >= 0 && d <= TOTAL_LAMBDA) {
+            const xLam = dir === 1 ? d : (TOTAL_LAMBDA - d);
+            if (isActiveAt(xLam, t)) {
+              phasePoints.push({ xLam, d });
+            }
+          }
+        }
+        phasePoints.sort((a, b) => a.d - b.d);
+
+        // 同相点间距 λ 标注
+        if (phasePoints.length >= 2) {
+          const p0 = xToPx(phasePoints[0].xLam);
+          const p1 = xToPx(phasePoints[1].xLam);
+          const barY = Math.max(42, waveCenterY - waveAmp - 18);
+          ctx.save();
+          ctx.strokeStyle = c.amber;
+          ctx.globalAlpha = 0.7;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(p0, barY);
+          ctx.lineTo(p1, barY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = c.amber;
+          ctx.font = fontBold;
+          ctx.textAlign = 'center';
+          ctx.fillText('同相间距 = λ', (p0 + p1) / 2, barY - 6);
+          ctx.restore();
+        }
+
+        // 7. 17 个绳上质点
+        const pXLam = selectedIdx * 0.25;
+        for (let i = 0; i <= 16; i++) {
+          const xLam = i * 0.125;
+          const isMain = i % 2 === 0;
+          if (isMain && i / 2 === selectedIdx) continue;
+          const active = isActiveAt(xLam, t);
+          const px = xToPx(xLam);
+          const py = waveCenterY - dispAt(xLam, t) * waveAmp;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(px, py, isMain ? (compact ? 4.5 : 5.5) : 3, 0, Math.PI * 2);
+          ctx.fillStyle = active ? (isMain ? c.primary : c.muted) : c.border;
+          ctx.fill();
+          if (isMain && active) {
+            ctx.strokeStyle = c.surface;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 8. 等相位追踪标
+        phasePoints.forEach((pt, idx) => {
+          const px = xToPx(pt.xLam);
+          const py = waveCenterY - Math.sin(phiStarRad) * waveAmp;
+
+          ctx.save();
+          ctx.strokeStyle = c.amber;
+          ctx.globalAlpha = idx === 0 ? 0.55 : 0.28;
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(px, py + 10);
+          ctx.lineTo(px, clockRowY - clockR - 8);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+
+          const r = idx === 0 ? (compact ? 8 : 9.5) : 6.5;
+          ctx.beginPath();
+          ctx.moveTo(px, py - r);
+          ctx.lineTo(px + r, py);
+          ctx.lineTo(px, py + r);
+          ctx.lineTo(px - r, py);
+          ctx.closePath();
+          ctx.fillStyle = idx === 0 ? c.amber : 'transparent';
+          ctx.fill();
+          ctx.strokeStyle = c.amber;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          if (idx === 0) {
+            const arrowDx = dir * (compact ? 26 : 36);
+            drawArrow(px + dir * 12, py, px + dir * 12 + arrowDx, py, c.amber, 2.5, 8);
+            ctx.fillStyle = c.amber;
+            ctx.font = fontBold;
+            ctx.textAlign = 'center';
+            const labelY = py < waveTop + 34 ? py + 28 : py - 15;
+            ctx.fillText(`φ*=${targetPhaseDeg}°`, px, labelY);
+          }
+          ctx.restore();
+        });
+
+        // 9. 选中观察质点 P（绿色高亮 + 速度箭头 v_y）
+        {
+          const px = xToPx(pXLam);
+          const py = waveCenterY - dispAt(pXLam, t) * waveAmp;
+          const active = isActiveAt(pXLam, t);
+          const vy = velSignAt(pXLam, t);
+
+          ctx.save();
+          ctx.strokeStyle = c.green;
+          ctx.globalAlpha = 0.5;
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px, clockRowY - clockR - 6);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+
+          if (active && Math.abs(vy) > 0.08) {
+            const vLen = vy * Math.min(46, waveAmp * 0.55);
+            drawArrow(px, py, px, py - vLen, c.green, 2.8, 8);
+          }
+
+          ctx.beginPath();
+          ctx.arc(px, py, compact ? 11 : 13, 0, Math.PI * 2);
+          ctx.fillStyle = c.green;
+          ctx.globalAlpha = 0.2;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          ctx.beginPath();
+          ctx.arc(px, py, compact ? 6 : 7, 0, Math.PI * 2);
+          ctx.fillStyle = c.green;
+          ctx.fill();
+          ctx.strokeStyle = c.surface;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = c.green;
+          ctx.font = fontBold;
+          ctx.textAlign = 'center';
+          const pLabelY = py > waveCenterY + 24 ? py - 16 : py + 24;
+          ctx.fillText('质点 P', px, pLabelY);
+          ctx.restore();
+        }
+
+        // 10. 下半区：9 个旋转相钟阵列
+        for (let i = 0; i < CLOCK_COUNT; i++) {
+          const xLam = i * 0.25;
+          const cx = xToPx(xLam);
+          const cy = clockRowY;
+          const active = isActiveAt(xLam, t);
+          const phi = active ? phaseAt(xLam, t) : 0;
+          const deg = normDeg(phi);
+          const isP = (i === selectedIdx);
+          const isSource = (dir === 1 && i === 0) || (dir === -1 && i === CLOCK_COUNT - 1);
+          const matchTarget = active && angleDiffDeg(deg, targetPhaseDeg) < 13;
+
+          ctx.save();
+
+          if (matchTarget) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, clockR + 7, 0, Math.PI * 2);
+            ctx.fillStyle = c.amber;
+            ctx.globalAlpha = 0.26;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+
+          if (isP) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, clockR + 5, 0, Math.PI * 2);
+            ctx.strokeStyle = c.green;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          }
+
+          // 表盘
+          ctx.beginPath();
+          ctx.arc(cx, cy, clockR, 0, Math.PI * 2);
+          ctx.fillStyle = c.surface;
+          ctx.fill();
+          ctx.strokeStyle = matchTarget ? c.amber : c.border;
+          ctx.lineWidth = matchTarget ? 2.4 : 1.4;
+          ctx.stroke();
+
+          // 十字参考线
+          ctx.strokeStyle = c.borderSoft;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx - clockR + 3, cy);
+          ctx.lineTo(cx + clockR - 3, cy);
+          ctx.moveTo(cx, cy - clockR + 3);
+          ctx.lineTo(cx, cy + clockR - 3);
+          ctx.stroke();
+
+          // 目标相角 φ* 边缘橙点
+          const tx = cx + Math.cos(phiStarRad) * clockR;
+          const ty = cy - Math.sin(phiStarRad) * clockR;
+          ctx.beginPath();
+          ctx.arc(tx, ty, compact ? 3 : 3.8, 0, Math.PI * 2);
+          ctx.fillStyle = c.amber;
+          ctx.fill();
+
+          const handLen = clockR - 4;
+          const hx = cx + Math.cos(phi) * handLen;
+          const hy = cy - Math.sin(phi) * handLen;
+
+          if (active) {
+            // 竖直投影柱（对应 y = A sin φ）
+            ctx.strokeStyle = isP ? c.green : c.primary;
+            ctx.globalAlpha = 0.42;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx, hy);
+            ctx.stroke();
+
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([2.5, 2.5]);
+            ctx.beginPath();
+            ctx.moveTo(hx, hy);
+            ctx.lineTo(cx, hy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 1;
+
+            // 相量指针
+            ctx.strokeStyle = matchTarget ? c.amber : (isP ? c.green : c.primary);
+            ctx.lineWidth = compact ? 2.2 : 2.8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(hx, hy);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(hx, hy, compact ? 3 : 3.8, 0, Math.PI * 2);
+            ctx.fillStyle = matchTarget ? c.amber : (isP ? c.green : c.primary);
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = c.muted;
+            ctx.globalAlpha = 0.38;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + handLen, cy);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+
+          // 下方标注
+          ctx.font = fontMono;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isP ? c.green : (isSource ? c.primary : c.muted);
+          const textY = cy + clockR + (compact ? 16 : 20);
+          if (isSource) {
+            ctx.fillText('波源', cx, textY);
+          } else if (isP) {
+            ctx.fillText(active ? Math.round(deg) + '°' : '待起振', cx, textY);
+          } else if (!compact || i % 2 === 0) {
+            const lagDeg = Math.round(distFromSource(xLam) * 360);
+            ctx.fillText(`-${lagDeg}°`, cx, textY);
+          }
+
+          ctx.restore();
+        }
+
+        updateReadout();
+      }
+
+      function updateReadout() {
+        const pXLam = selectedIdx * 0.25;
+        const d = distFromSource(pXLam);
+        const active = isActiveAt(pXLam, t);
+        const phiDeg = active ? Math.round(normDeg(phaseAt(pXLam, t))) : 0;
+        const lagDeg = Math.round(d * 360);
+        const xStr = pXLam === 0 ? '0' : (pXLam === 1 ? 'λ' : (pXLam === 2 ? '2λ' : pXLam + 'λ'));
+
+        if (active) {
+          const vy = velSignAt(pXLam, t);
+          const vDir = Math.abs(vy) < 0.08 ? '瞬时静止' : (vy > 0 ? '↑ 向上' : '↓ 向下');
+          infoP.textContent = `质点 P (x=${xStr})：φ=${phiDeg}°（${vDir}）`;
+        } else {
+          infoP.textContent = `质点 P (x=${xStr})：波尚未传到`;
+        }
+
+        const lagT = d === 0 ? '0' : (d === 1 ? 'T' : (d === 2 ? '2T' : d + 'T'));
+        infoLag.textContent = d === 0
+          ? '即波源（零延迟）'
+          : `比波源晚 ${lagT}（相位落后 ${lagDeg}°）`;
+
+        infoPhi.textContent = `等相位 φ*=${targetPhaseDeg}° 以相速 v ${dir === 1 ? '向右' : '向左'}平移`;
+        formulaPill.textContent = dir === 1 ? 'y(x,t) = A sin(ωt − kx)' : 'y(x,t) = A sin(ωt + kx)';
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastFrameMs) / 1000);
+        lastFrameMs = now;
+        if (playing) {
+          t += dt * speedScale;
+          prevT = null;
+          if (startupMode && t > PERIOD * 3.6) {
+            t = 0;
+          }
+          draw();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function selectPFromClientX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const xLam = pxToXLam(clientX - rect.left);
+        const idx = Math.max(0, Math.min(CLOCK_COUNT - 1, Math.round(xLam / 0.25)));
+        if (idx !== selectedIdx) {
+          selectedIdx = idx;
+          draw();
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isDraggingP = true;
+        canvas.setPointerCapture(e.pointerId);
+        selectPFromClientX(e.clientX);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDraggingP) return;
+        selectPFromClientX(e.clientX);
+      });
+      canvas.addEventListener('pointerup', (e) => {
+        isDraggingP = false;
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+      });
+
+      function syncPlayBtn() {
+        btnPlay.textContent = playing ? '暂停' : '播放';
+      }
+
+      btnPlay.addEventListener('click', () => {
+        playing = !playing;
+        if (playing) prevT = null;
+        syncPlayBtn();
+        draw();
+      });
+
+      btnStartWave.addEventListener('click', () => {
+        startupMode = !startupMode;
+        if (startupMode) {
+          t = 0;
+          prevT = null;
+          playing = true;
+          syncPlayBtn();
+          btnStartWave.textContent = '切回稳态行波';
+          btnStartWave.classList.add('active-outline');
+        } else {
+          btnStartWave.textContent = '从头起振';
+          btnStartWave.classList.remove('active-outline');
+        }
+        draw();
+      });
+
+      btnStep.addEventListener('click', () => {
+        playing = false;
+        syncPlayBtn();
+        prevT = t;
+        t += PERIOD / 12;
+        draw();
+      });
+
+      btnSpeed.addEventListener('click', () => {
+        speedScale = speedScale === 1.0 ? 0.35 : 1.0;
+        btnSpeed.textContent = speedScale === 1.0 ? '1.0×' : '0.35× 慢放';
+      });
+
+      function setDir(newDir) {
+        if (dir === newDir) return;
+        dir = newDir;
+        prevT = null;
+        if (startupMode) t = 0;
+        btnDirRight.classList.toggle('active', dir === 1);
+        btnDirLeft.classList.toggle('active', dir === -1);
+        draw();
+      }
+
+      btnDirRight.addEventListener('click', () => setDir(1));
+      btnDirLeft.addEventListener('click', () => setDir(-1));
+
+      selPhase.addEventListener('change', () => {
+        targetPhaseDeg = Number(selPhase.value);
+        draw();
+      });
+
+      btnTheme.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        btnTheme.textContent = isDark ? '白板亮色' : '暗色模式';
+        draw();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          btnPlay.click();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          btnStep.click();
+        } else if (e.key === 'r' || e.key === 'R') {
+          btnStartWave.click();
+        }
+      });
+
+      const ro = new ResizeObserver(resizeCanvas);
+      ro.observe(stage);
+      resizeCanvas();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
